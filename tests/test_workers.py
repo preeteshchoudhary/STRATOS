@@ -632,3 +632,40 @@ class CrashLoopRecovery(unittest.TestCase):
                                                      env_vars={"APP_SECRET": "topsecret"})
             surface.start(0)
         self.assertEqual(engine.workload.call_args.kwargs.get("env_vars"), {"APP_SECRET": "topsecret"})
+
+
+class ReportOutputPaths(unittest.TestCase):
+    def test_acceptance_write_result_json_creates_missing_directories(self):
+        import json
+        import sys
+        tests_dir = str(ROOT / "tests")
+        if tests_dir not in sys.path:
+            sys.path.insert(0, tests_dir)
+        import acceptance
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / ".stratos-results" / "nested" / "canary-http-demo.json"
+            self.assertFalse(target.parent.exists())
+            acceptance.write_result_json(target, {"result": "passed", "count": 2})
+            self.assertTrue(target.is_file())
+            self.assertEqual(json.loads(target.read_text()), {"result": "passed", "count": 2})
+
+    def test_all_stratos_results_writers_initialize_parent_directory(self):
+        for rel in (
+            "tests/acceptance.py",
+            "scripts/verify.py",
+            "scripts/benchmark_platform.py",
+            "scripts/benchmark_autoscale.py",
+            "verification/canary_model.py",
+            "verification/placement_model.py",
+            "verification/recovery_model.py",
+            "verification/autoscale_model.py",
+        ):
+            src = (ROOT / rel).read_text()
+            self.assertIn(".stratos-results", src, rel)
+            if rel == "tests/acceptance.py":
+                self.assertEqual(src.count("report.write_text("), 1)
+                self.assertGreaterEqual(src.count("write_result_json(report,"), 2)
+                self.assertIn("report.parent.mkdir(parents=True, exist_ok=True)", src)
+            else:
+                self.assertTrue(".parent.mkdir(" in src, f"missing parent.mkdir in {rel}")

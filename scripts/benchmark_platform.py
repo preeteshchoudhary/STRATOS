@@ -114,6 +114,7 @@ def main():
             },
         }
         dest = ROOT / ".stratos-results" / "benchmark-platform-2026-12-10.json"
+        dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report, indent=2))
     finally:

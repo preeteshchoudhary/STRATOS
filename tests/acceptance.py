@@ -30,6 +30,13 @@ SPEC = {"replicas": 1, "cpu_millis": 250, "memory_mib": 128}
 CANARY_EVIDENCE = {}
 
 
+def write_result_json(report: Path, payload: dict) -> Path:
+    """Persist an acceptance JSON report, creating missing parent directories."""
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(json.dumps(payload, indent=2) + "\n")
+    return report
+
+
 def compose(*args, check=True):
     files = ["-f", "docker-compose.yml", "-f", "workers/local-db.yml"] if WORKER_WAKE else []
     return subprocess.run(["docker", "compose", "-p", PROJECT, *files, *args],
@@ -165,8 +172,8 @@ def exercise_worker_wake(deployment):
                                               {"channel": "stratos_runtime_jobs", "payload": ""}])
             sql(f"DELETE FROM deployment_jobs WHERE deployment_id='{deployment}' AND stage='runtime'")
             report = ROOT / ".stratos-results" / ("worker-db-reconnect-" + PROJECT + ".json")
-            report.write_text(json.dumps({"result": "passed", "postgres_restarts": 1,
-                "listen_registrations": result["listens"], "notifications": result["notifications"]}, indent=2)+"\n")
+            write_result_json(report, {"result": "passed", "postgres_restarts": 1,
+                "listen_registrations": result["listens"], "notifications": result["notifications"]})
             print("PASS runtime worker listener recovered from PostgreSQL restart and received a new wake-up",
                   flush=True)
         finally:
@@ -643,8 +650,8 @@ def exercise_canary_http(base, editor, viewer, deploy, mark_ready, target, proje
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     report = ROOT / ".stratos-results" / ("canary-http-" + PROJECT + ".json")
     CANARY_EVIDENCE["report"] = str(report.relative_to(ROOT))
-    report.write_text(json.dumps({"command": "make verify / tests/acceptance.py",
-                                  "result": "passed", "evidence": CANARY_EVIDENCE}, indent=2) + "\n")
+    write_result_json(report, {"command": "make verify / tests/acceptance.py",
+                               "result": "passed", "evidence": CANARY_EVIDENCE})
 
     exercise_crash_loop(base, editor, viewer, other, deploy, mark_ready, project_id, node, login)
 
