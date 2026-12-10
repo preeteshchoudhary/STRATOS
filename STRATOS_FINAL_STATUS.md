@@ -1,7 +1,7 @@
 # STRATOS Final Completion & Reconciliation Status
 
 Reconciled: 2026-12-10  
-Workspace: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS`
+Workspace: `~/Desktop/STRATOS`
 
 ---
 
@@ -9,7 +9,7 @@ Workspace: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS`
 
 - **Remote Repository**: `https://github.com/preeteshchoudhary/STRATOS.git` (baseline `origin/main` at commit `e3aabe5 Publish STRATOS architecture and full release scope`, containing the portfolio `README.md`, preserved in `docs/PROJECT_OVERVIEW.md`).
 - **Workspace Reconciliation**: Created full tarball backup `/tmp/stratos-local-backup-2026-12-10.tar.gz`, cloned `origin/main` into `/tmp/stratos-remote-clone`, reconciled all verified local Phases 0–10 implementations and audit repairs onto `origin/main` (commit `bab89fd` preserving remote history `e3aabe5`) without overwriting local code, scanned all staged files for secrets (`0` findings), and verified fast-forward push on `main`.
-- **VM Qualification Note**: `bash scripts/verify-in-vm.sh` exited `0` on `stratos-node-1` ([`.stratos-results/vm-verify.XGc1zrrZ`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/vm-verify.XGc1zrrZ), VM report `/tmp/stratos-qualification.Wq8hEaw4/.stratos-results/5f622756-8082-4cd6-8a2a-85acf702d673.json`: `9/9` checks exit `0`); `STRATOS_VERIFY_WORKER_WAKE=1` was executed and passed on the Mac host (`e4c0af50-25e3-4ed3-acf4-f415e89762cc.json`).
+- **VM Qualification Note**: `bash scripts/verify-in-vm.sh` exited `0` on `stratos-node-1` (`.stratos-results/vm-verify.XGc1zrrZ` (local verification artifact; not committed), VM report `/tmp/stratos-qualification.Wq8hEaw4/.stratos-results/5f622756-8082-4cd6-8a2a-85acf702d673.json`: `9/9` checks exit `0`); `STRATOS_VERIFY_WORKER_WAKE=1` was executed and passed on the Mac host (`e4c0af50-25e3-4ed3-acf4-f415e89762cc.json`).
 - **Phase 4 Hardware Feasibility Investigation (Multipass Memory)**:
   - Host RAM (`hw.memsize`): `8.0 GiB` (`8589934592` bytes); macOS `vm.swapusage`: `8042.88M` used; `memory_pressure`: `4567` free pages (~71 MiB), `183965` compressed pages (~2.87 GiB); Docker Desktop VM: `4106534912` bytes (`3.82 GiB`).
   - `stratos-node-1` VM: `7919 MiB` allocated (`1288 MiB` active used, `6630 MiB` available; live `stratos-api-1` `4.85 MiB`, `stratos-postgres-1` `37.89 MiB`, `stratos-registry-registry-1` `24.89 MiB`, `stratos-registry-gateway-1` `2.73 MiB`).
@@ -58,7 +58,7 @@ Workspace: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS`
 - **`make test` (`docker build --target verify ./control-plane`)**: `go vet -mod=readonly ./...` & `go test -mod=readonly -race -cover ./...` passed (`internal/api`: **`97.6%`**, `internal/domain`: **`93.8%`**, `internal/routing`: **`94.6%`**; CLI/store/config/migrations compiled/vetted & covered in `postgres_api`).
 - **`STRATOS_VERIFY_WORKER_WAKE=1 make verify`**: `9/9` checks passed (`exit 0`, `.stratos-results/e4c0af50-25e3-4ed3-acf4-f415e89762cc.json`).
 - **`bash scripts/verify-in-vm.sh` (`stratos-node-1`)**: Passed (`exit 0`, `.stratos-results/vm-verify.XGc1zrrZ`), while live VM `/readyz` remained HTTP `204`.
-- **`make benchmark-all`**: Exited `0` ([`benchmark-platform-2026-12-10.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/benchmark-platform-2026-12-10.json), [`benchmark-autoscale-2026-12-10.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/benchmark-autoscale-2026-12-10.json)).
+- **`make benchmark-all`**: Exited `0` (`benchmark-platform-2026-12-10.json` (local verification artifact; not committed), `benchmark-autoscale-2026-12-10.json` (local verification artifact; not committed)).
 - **Live Browser Audit**: `0` console errors, `0` HTTP `>=400` browser requests, `0` mobile overflow at `390x844`.
 - **Fresh Install Drill**: Exited `0` from clean temporary copy (`14s`).
 
