@@ -1,51 +1,110 @@
+![STRATOS — Distributed Reliability Control Plane](docs/assets/stratos-banner.svg)
+
 # STRATOS
 
 **Self-healing cloud deployment and distributed reliability control plane.**
 
-STRATOS turns an approved Git commit into a signed container release, routes traffic only to healthy workloads, and automatically recovers from deployment and runtime failures. It explores the engineering behind modern developer platforms: secure build pipelines, durable orchestration, progressive delivery and operational visibility.
+STRATOS turns an approved Git commit into a signed container release, routes traffic only to healthy workloads, and automatically recovers from deployment and runtime failures. It explores the reliability and security engineering behind modern developer platforms: isolated build pipelines, lease-fenced orchestration, progressive canary delivery, predictive autoscaling, and real-time operational observability.
 
 **Go · Python · PostgreSQL · Docker · BuildKit · Trivy · Syft · Cosign · Prometheus**
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Engineering highlights](#engineering-highlights) · [Verification](#verification) · [Documentation](#documentation)
+[Live Demo Preview](#live-demonstration) · [Architecture](#architecture) · [Dashboard Showcase](docs/SHOWCASE.md) · [Verification](#verified-engineering-results) · [Quick Start](#quick-start) · [Limitations](#known-limitations)
 
-> **Release qualification:** Verified for controlled development use on macOS Docker Desktop and a single ARM64 Ubuntu Linux node. Independent-host failover and unrestricted production readiness are not established.
+> **Release qualification:** **VERIFIED FOR CONTROLLED DEVELOPMENT USE** across macOS Docker Desktop and a single ARM64 Ubuntu Linux node (`stratos-node-1`). Independent physical-host failover and unrestricted production readiness are not established.
 
-## Engineering highlights
+---
+
+## Live Demonstration
+
+Watch real runtime traffic progression, weighted canary routing, automatic HTTP 5xx error-budget rollback, controlled crash-loop recovery (`1s / 2s / 4s` exponential backoff), and predictive autoscaling in the embedded console:
+
+- **Full Demonstration Video (`1920×1080`, `30 FPS`, H.264, `2m 41s`)**: [`docs/assets/demo/stratos-demo.mp4`](docs/assets/demo/stratos-demo.mp4) *(also attached to release `v1.0.0-beta.1`)*
+- **Interactive Screenshot Gallery (12 Views)**: [`docs/SHOWCASE.md`](docs/SHOWCASE.md)
+
+![STRATOS Live Workflow Preview — Deployment to Canary Rollback and Crash-Loop Self-Healing](docs/assets/demo/stratos-preview.gif)
+
+---
+
+## Engineering Highlights
 
 | Capability | Implementation |
 | --- | --- |
-| Secure Git-to-container delivery | Exact commit approval, signed GitHub webhooks, rootless BuildKit, Trivy vulnerability policy, Syft SPDX SBOM, Cosign signing and immutable image digests |
-| Reliable control plane | Go REST API, tenant-scoped RBAC, PostgreSQL transactions, idempotency keys, durable jobs, expiring leases and stale-worker fencing |
-| Progressive delivery | Blue-green, rolling and weighted canary deployments with health-gated routing, drain acknowledgements and operator rollback |
-| Self-healing | Bounded crash-loop restarts with exponential backoff, automatic rollback to a retained healthy release and deduplicated incidents |
-| Scheduling and autoscaling | Capacity-aware placement, node heartbeats, drain controls, reactive and Holt-trend predictive scaling, cooldowns and SLO error-budget guards |
-| Observability and operations | Prometheus metrics, W3C trace context, structured logs and an embedded eight-view operator dashboard |
+| **Secure Git-to-Container Delivery** | Exact 40-char commit approval, HMAC-SHA256 webhooks with atomic delivery deduplication, hook/symlink-free checkout, rootless BuildKit (`network=none`), Trivy policy (`HIGH/CRITICAL`), Syft SPDX-2.3 SBOM, Cosign ECDSA signing, and immutable `@sha256` digests |
+| **Reliable Control Plane** | Go REST API, tenant-scoped RBAC (`editor`/`viewer`), PostgreSQL role boundaries (`stratos_owner`/`stratos_app`/`stratos_builder`/`stratos_executor`), ETag optimistic concurrency, UUID `Idempotency-Key` admission, durable jobs, expiring leases, and stale-worker fencing |
+| **Progressive Delivery** | Standard blue-green, rolling with surge/availability budgets, and weighted canary deployments (`90/10 → 75/25 → 50/50 → 10/90`) with acknowledged Go router snapshots and live pause/resume/promote/rollback controls |
+| **Self-Healing & Incident Recovery** | Continuous runtime exit reconciliation with bounded exponential backoff (`1s`, `2s`, `4s`), automatic rollback to a retained healthy release upon retry-budget exhaustion, and deduplicated incident records |
+| **Scheduling & Predictive Autoscaling** | Capacity-ranked node placement with heartbeats and drain controls, reactive scaling, Holt linear-trend predictive scaling, cooldown clamping, and SLO error-budget burn protection |
+| **Observability & Operations** | Prometheus `/metrics` endpoint, W3C `Traceparent` request spans, structured JSON logs, redacted environment variables/secrets (`••••••••`), and an embedded CSP-enforced eight-view dark operator console |
+
+---
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Client["Operator / GitHub webhook"] --> API["Go control plane"]
-    API --> DB[("PostgreSQL")]
-    DB -->|"Durable jobs + leases"| Builder["Rootless build worker"]
-    Builder -->|"Scan · SBOM · sign"| Registry["Private OCI registry"]
-    DB -->|"Placement + leases"| Runtime["Rootless runtime worker"]
-    Registry -->|"Verify + pull by digest"| Runtime
-    Runtime -->|"Route snapshots + ack"| Router["Health-gated HTTP router"]
-    Router --> Replicas["Isolated application replicas"]
-    API --> Dashboard["Operator dashboard"]
-```
+![STRATOS System Architecture Diagram](docs/assets/stratos-architecture.svg)
 
-1. **Approve:** Authorize an exact commit and admit a deployment using a tenant-scoped request and idempotency key.
-2. **Build:** Fetch authorized source without hooks or submodules, build with rootless BuildKit and enforce vulnerability policy before signing the artifact.
-3. **Deploy:** Verify the image signature and digest, reserve capacity, start resource-limited replicas and publish a versioned routing snapshot.
-4. **Recover:** Advance or roll back a release based on health and error budgets; fence obsolete workers and reconcile failed replicas with bounded retries.
+### Core Deployment Workflow
 
-See the [architecture guide](docs/ARCHITECTURE.md) and [security model](docs/SECURITY_MODEL.md) for implementation details and trust boundaries.
+1. **Approve & Admit**: An operator approves an exact Git commit (CLI or signed GitHub push webhook), and an editor submits a deployment request protected by tenant RBAC and UUID `Idempotency-Key` deduplication.
+2. **Build, Scan & Sign**: An isolated `stratos_builder` worker checks out the exact commit without Git hooks or submodules, builds inside rootless BuildKit without network access, enforces Trivy vulnerability thresholds, generates a Syft SPDX-2.3 SBOM, signs with Cosign, persists both `passed` and `rejected` scan findings, and publishes an `@sha256:...` digest to the private OCI registry.
+3. **Place & Route**: `stratos_executor` workers report live heartbeats, reserve capacity, inject secrets via ephemeral mode-`0600` env files, launch resource-capped containers behind loopback relays, and publish versioned snapshots acknowledged by the health-gated Go router.
+4. **Monitor & Recover**: Weighted canary evaluations, bounded crash-loop restarts, lease fencing, and automatic last-known-good rollback protect active routes without exposing half-initialized or unverified artifacts.
 
-## Quick start
+---
 
-Requires Git and Docker Engine with Compose v2. The control plane binds to loopback by default.
+## Dashboard Screenshots
+
+Key operational views captured at `1920×1080` from live cluster state (see [the full 12-screenshot walkthrough](docs/SHOWCASE.md) for Nodes & Topology, Env & Secrets, Observability & Traces, Incidents, and Mobile layouts):
+
+| Platform Overview & Cluster Health | Supply-Chain Provenance & SBOM |
+| :---: | :---: |
+| ![Platform Overview](docs/assets/screenshots/01-platform-overview.png) | ![Supply Chain & SBOM](docs/assets/screenshots/04-supply-chain-security.png) |
+| **Progressive Canary Delivery** | **Crash-Loop Self-Healing Recovery** |
+| ![Canary Deployment](docs/assets/screenshots/09-canary-deployment.png) | ![Self-Healing Recovery](docs/assets/screenshots/11-self-healing-recovery.png) |
+
+---
+
+## Self-Healing, Supply-Chain & Predictive Autoscaling
+
+- **Bounded Recovery Loops**: Failed container exits trigger deterministic backoff restarts (`1s`, `2s`, `4s`) with duplicate-exit suppression; exceeding the retry budget atomically restores the retained healthy release and opens one deduplicated `crash_loop` incident.
+- **Fail-Closed Supply Chain**: Unapproved commits return `403`; mutable Docker base tags are rejected; Trivy scanner failures or policy violations persist `'rejected'` findings and halt promotion before signature or route admission.
+- **Predictive Scaling with Error-Budget Guard**: Holt linear-trend estimation anticipates rising RPS trajectories ahead of saturation (`2→5` replicas in controlled testing) while blocking unsafe scale-downs whenever SLO error-budget burn exceeds policy bounds.
+
+---
+
+## Verified Engineering Results
+
+Recorded release qualification on **December 10, 2026** (see [`STRATOS_VERIFICATION_MATRIX.md`](STRATOS_VERIFICATION_MATRIX.md) and [`STRATOS_FINAL_AUDIT_REPORT.md`](STRATOS_FINAL_AUDIT_REPORT.md)):
+
+| Verification Check | Observed Result |
+| --- | ---: |
+| Python offline unit suite (`make offline`) | **61 / 61 passed** |
+| PostgreSQL end-to-end acceptance (`tests/acceptance.py`) | **22 / 22 passed** |
+| Host verification (`STRATOS_VERIFY_WORKER_WAKE=1 make verify`) | **9 / 9 checks passed** |
+| ARM64 Linux VM qualification (`scripts/verify-in-vm.sh`) | **9 / 9 checks passed** |
+| Go statement coverage (`-race -cover`) | `api` **97.6%** · `domain` **93.8%** · `routing` **94.6%** |
+| Bounded formal models (`verification/*.py`) | **4 models · 727 states · 2,218 transitions** |
+| Live Chromium console UI audit (desktop + `390×844` mobile) | **0 console errors · 0 horizontal overflow** |
+| Fresh installation & clean-host `pg_restore` drill | **Passed** |
+
+Note: Go race detection and `go vet` passed cleanly; the opt-in worker `LISTEN`/`NOTIFY` database reconnect check (`STRATOS_VERIFY_WORKER_WAKE=1`) ran and passed on the Mac host (`make verify` inside the default VM script runs non-`WORKER_WAKE` checks).
+
+### Controlled Benchmark Snapshot
+
+| Measurement (`make benchmark-all`) | Recorded Value |
+| --- | ---: |
+| Control-plane project read (`p50` / `p95`) | `2.690 ms` / `13.236 ms` |
+| Deployment admission API (`p50` / `p95`) | `2.342 ms` / `5.421 ms` |
+| Weighted router backend selection (2–64 endpoints) | `13.33–92.29 ns/op` · `0 allocs/op` |
+| Reactive autoscaling (`p99`, 430 reqs, 0 errors) | `15.13 ms` |
+| Predictive autoscaling (`p99`, 430 reqs, 0 errors) | **`7.60 ms`** *(~49.8% lower `p99` in this controlled test)* |
+
+*Benchmarks reflect the tested single-host Docker/PostgreSQL workload (`430` requests per scaling mode) and should not be read as general commercial throughput guarantees.* See [`STRATOS_PERFORMANCE_REPORT.md`](STRATOS_PERFORMANCE_REPORT.md).
+
+---
+
+## Quick Start
+
+Requires Git and Docker Engine with Compose v2. Control-plane listeners bind to loopback `127.0.0.1` by default.
 
 ```sh
 git clone https://github.com/preeteshchoudhary/STRATOS.git
@@ -55,42 +114,17 @@ docker compose ps
 curl -i http://127.0.0.1:8080/readyz
 ```
 
-Expected readiness response: HTTP `204`.
+Expected readiness response: `HTTP/1.1 204 No Content`.
 
-Issue a tenant-scoped editor token:
+Issue a short-lived tenant-scoped editor token and open `http://127.0.0.1:8080/dashboard`:
 
 ```sh
 TOKEN=$(docker compose run --rm -T --no-deps operator issue-token demo operator editor)
 ```
 
-Open the [local operator dashboard](http://127.0.0.1:8080/dashboard) and enter the token in the authentication form. Keep tokens out of logs, screenshots and version control.
+Keep bearer tokens out of shell logs, screenshots, and source control. See [`docs/INSTALLATION.md`](docs/INSTALLATION.md) and [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md) to configure the private registry gateway, enroll workers, authorize source commits, and deploy applications.
 
-The quick start launches the **control plane**, not the complete build and runtime worker infrastructure. Follow the [installation guide](docs/INSTALLATION.md) and [deployment guide](docs/DEPLOYMENT_GUIDE.md) to configure the private registry, enroll workers, authorize source and deploy an application.
-
-### Operator console
-
-The embedded dashboard provides eight operational views: overview, deployments and logs, nodes and topology, supply chain and SBOM, incidents and recovery, autoscaling and SLO, environment and secrets, and observability and traces.
-
-For a hands-on demonstration, configure the lab workers, deploy an approved sample commit, inspect its artifact provenance, perform a rolling or canary release, and exercise rollback or controlled crash recovery against an isolated test workload. Use the [deployment guide](docs/DEPLOYMENT_GUIDE.md) and [chaos test report](STRATOS_CHAOS_TEST_REPORT.md) for procedures and verification scope.
-
-## Verification
-
-Reported release qualification on December 10, 2026:
-
-| Check | Recorded result |
-| --- | ---: |
-| Python offline tests | 61 / 61 passed |
-| PostgreSQL acceptance cases | 22 / 22 passed |
-| Host and ARM64 VM verification | 9 / 9 checks passed on each |
-| Go API statement coverage | 97.6% |
-| Go domain statement coverage | 93.8% |
-| Go routing statement coverage | 94.6% |
-| Bounded formal state-space models | 727 reachable states; 2,218 transitions |
-| Fresh installation and clean-host database restore | Passed |
-
-Go race detection and vet were also reported clean. The browser audit covered eight dashboard views at desktop and mobile sizes with no reported console errors or horizontal overflow. The opt-in worker database reconnect test passed on the Mac host; it was not enabled during the VM run.
-
-Run the checks locally:
+### Run Local Verification
 
 ```sh
 make offline
@@ -99,49 +133,40 @@ STRATOS_VERIFY_WORKER_WAKE=1 make verify
 make benchmark-all
 ```
 
-For an existing configured `stratos-node-1` Multipass VM, run `bash scripts/verify-in-vm.sh`. See the [verification matrix](STRATOS_VERIFICATION_MATRIX.md) for requirement-level results. Historical test and benchmark records are summarized in the linked reports; local raw results are not bundled with this README.
+For an existing `stratos-node-1` ARM64 Multipass VM, run `bash scripts/verify-in-vm.sh`.
 
-### Performance snapshot
+---
 
-| Controlled benchmark | Recorded measurement |
-| --- | ---: |
-| Project API read, p50 / p95 | 2.69 / 13.236 ms |
-| Deployment admission API, p50 / p95 | 2.342 / 5.421 ms |
-| Weighted backend selection (2–64 endpoints) | 13.33–92.29 ns/op; 0 allocations/op |
-| Reactive autoscaling, p99 | 15.13 ms |
-| Predictive autoscaling, p99 | 7.60 ms |
-
-Predictive scaling reduced p99 latency by **49.8% in the reported controlled workload** (430 requests per mode, zero errors). These results are workload- and hardware-specific, not general production guarantees. See the [performance report](STRATOS_PERFORMANCE_REPORT.md) and reproduce with `make benchmark-all`.
-
-## Repository layout
+## Repository Structure
 
 | Path | Responsibility |
 | --- | --- |
-| `control-plane/` | Go API, routing, database migrations and embedded dashboard |
-| `workers/` | Python build, runtime, recovery and autoscaling workers |
-| `infrastructure/` | Private registry and optional observability configuration |
-| `verification/` | Bounded models for placement, canary, recovery and autoscaling |
-| `tests/` | Offline and integration acceptance tests |
-| `scripts/` | Provisioning, benchmarks and qualification |
-| `sample-apps/` | Application fixtures |
-| `docs/` | Architecture, operations and security documentation |
-
-## Release scope and limitations
-
-- Multi-worker scheduling, lease fencing and route relocation were exercised on a single host. Independent physical-host failover remains unverified.
-- API and router endpoints use loopback bindings by default. External TLS termination and additional security qualification are required before non-loopback deployment.
-- Prometheus metrics and trace/log APIs are implemented; the optional Prometheus/Grafana/Loki sidecar stack was configuration-validated, not fully runtime-qualified.
-- The recorded test coverage and bounded formal models are evidence for specific tested paths, not proof of absence of bugs.
+| [`control-plane/`](control-plane/) | Go REST API, weighted HTTP router, migrations `001`–`021`, and embedded dark console |
+| [`workers/`](workers/) | Python build, Trivy/Syft/Cosign scan, runtime placement, self-healing, and autoscaling workers |
+| [`infrastructure/`](infrastructure/) | Private OCI registry gateway and optional Prometheus/Grafana/Loki observability manifests |
+| [`verification/`](verification/) | Formal state-space models for placement, canary, recovery, and autoscaling |
+| [`tests/`](tests/) | Unit tests, canary/crash-loop fixtures, and PostgreSQL acceptance suite |
+| [`scripts/`](scripts/) | Verification runners, benchmarks, provisioning, and clean-workspace setup helpers |
+| [`sample-apps/`](sample-apps/) | Hardened container HTTP test applications (`--enable-dev-chaos` crash fixtures) |
+| [`docs/`](docs/) | Architecture, API reference, security model, guides, [showcase gallery](docs/SHOWCASE.md), and demo assets |
 
 ## Documentation
 
-| Design and usage | Verification and operations |
+| Architecture & Operations | Audit, Security & Verification |
 | --- | --- |
-| [Architecture](docs/ARCHITECTURE.md) | [Final status](STRATOS_FINAL_STATUS.md) |
-| [API reference](docs/API.md) | [Verification matrix](STRATOS_VERIFICATION_MATRIX.md) |
-| [Security model](docs/SECURITY_MODEL.md) | [Security audit](STRATOS_SECURITY_AUDIT.md) |
-| [Installation](docs/INSTALLATION.md) | [Chaos testing](STRATOS_CHAOS_TEST_REPORT.md) |
-| [Deployment and operations](docs/DEPLOYMENT_GUIDE.md) | [Performance report](STRATOS_PERFORMANCE_REPORT.md) |
-| [Troubleshooting](docs/TROUBLESHOOTING.md) | [Release checklist](STRATOS_RELEASE_CHECKLIST.md) |
-| [Original project scope](docs/PROJECT_OVERVIEW.md) | [Final audit](STRATOS_FINAL_AUDIT_REPORT.md) · [Handoff](STRATOS_HANDOFF.md) |
+| [Architecture Guide](docs/ARCHITECTURE.md) | [Final Completion Status](STRATOS_FINAL_STATUS.md) |
+| [API Reference](docs/API.md) | [Master Audit Report](STRATOS_FINAL_AUDIT_REPORT.md) |
+| [Security Model](docs/SECURITY_MODEL.md) | [Requirements Traceability Matrix](STRATOS_VERIFICATION_MATRIX.md) |
+| [Installation Guide](docs/INSTALLATION.md) | [Security Audit](STRATOS_SECURITY_AUDIT.md) |
+| [Deployment & Operations](docs/DEPLOYMENT_GUIDE.md) | [Chaos & Fault-Injection Report](STRATOS_CHAOS_TEST_REPORT.md) |
+| [Troubleshooting Guide](docs/TROUBLESHOOTING.md) | [Performance Report](STRATOS_PERFORMANCE_REPORT.md) |
+| [Showcase Gallery](docs/SHOWCASE.md) · [Original Scope](docs/PROJECT_OVERVIEW.md) | [Release Checklist](STRATOS_RELEASE_CHECKLIST.md) · [Audit Tracker](STRATOS_AUDIT_TRACKER.md) · [Handoff](STRATOS_HANDOFF.md) |
 
+---
+
+## Known Limitations
+
+- **Single-Host Multi-Worker Scope**: Multi-worker capacity placement, lease fencing, draining, and route relocation passed across multiple worker roles on one host; **independent physical-host failover (`stratos-node-2`) remains `BLOCKED` and unverified** due to `8 GiB` host RAM constraints.
+- **Loopback Network & TLS**: Control-plane API, proxy, and registry endpoints bind strictly to loopback (`127.0.0.1`) by default; external TLS termination and ingress hardening are required prior to any non-loopback deployment.
+- **Observability Sidecar Stack**: Prometheus `/metrics` and W3C tracing are runtime-verified on the control plane, while the optional external Prometheus/Grafana/Loki Compose stack (`infrastructure/observability/compose.yml`) is configuration-validated (`config --quiet`), not runtime-qualified under load.
+- **Qualification Boundary**: Reported test coverage (`93.8%`–`97.6%`) and formal models (`727` states) verify tested invariants and flows; they do not establish unrestricted production readiness.

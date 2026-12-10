@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-label="STRATOS System Architecture Diagram">
+  <defs>
+    <linearGradient id="arch-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b12"/>
+      <stop offset="100%" stop-color="#0d1420"/>
+    </linearGradient>
+    <pattern id="arch-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1b2838" stroke-width="0.7" stroke-opacity="0.5"/>
+    </pattern>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-mint" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#3ee0a8"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f5b942"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="760" rx="14" fill="url(#arch-bg)"/>
+  <rect width="1280" height="760" rx="14" fill="url(#arch-grid)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="758.5" rx="13.5" fill="none" stroke="#243548" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="40" y="42" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="700">STRATOS Architecture &amp; Trust Boundaries</text>
+  <text x="40" y="65" fill="#8ca3ba" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">Control plane isolation, PostgreSQL-backed leases &amp; fencing, supply-chain verification, health-gated routing, and self-healing recovery</text>
+  <line x1="40" y1="82" x2="1240" y2="82" stroke="#1e2d3f" stroke-width="1"/>
+
+  <!-- Trust Boundary Zones -->
+  <!-- Zone 1: Operator & Control Plane -->
+  <rect x="40" y="102" width="568" height="236" rx="12" fill="#0d1521" fill-opacity="0.75" stroke="#23374d" stroke-dasharray="6 4"/>
+  <text x="58" y="126" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="1.4">TRUST ZONE A · CONTROL PLANE &amp; STATE</text>
+
+  <!-- Zone 2: Isolated Supply Chain -->
+  <rect x="640" y="102" width="600" height="236" rx="12" fill="#0d1521" fill-opacity="0.75" stroke="#23374d" stroke-dasharray="6 4"/>
+  <text x="658" y="126" fill="#3ee0a8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="1.4">TRUST ZONE B · ISOLATED BUILD &amp; ARTIFACT REGISTRY</text>
+
+  <!-- Zone 3: Runtime Execution, Routing & Self-Healing -->
+  <rect x="40" y="368" width="1200" height="302" rx="12" fill="#0d1521" fill-opacity="0.75" stroke="#23374d" stroke-dasharray="6 4"/>
+  <text x="58" y="392" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="1.4">TRUST ZONE C · RUNTIME PLACEMENT, HEALTH-GATED ROUTING &amp; SELF-HEALING</text>
+
+  <!-- ==================== ZONE A NODES ==================== -->
+  <!-- GitHub Source Auth -->
+  <rect x="60" y="148" width="234" height="84" rx="9" fill="#121d2b" stroke="#2d445d" stroke-width="1.3"/>
+  <text x="76" y="173" fill="#e6edf5" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="700">GitHub Source Auth</text>
+  <text x="76" y="194" fill="#95abc1" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">40-char Commit Approval</text>
+  <text x="76" y="213" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="11">HMAC-SHA256 · Dedup Replay</text>
+
+  <!-- Operator Dashboard -->
+  <rect x="60" y="248" width="234" height="72" rx="9" fill="#121d2b" stroke="#2d445d" stroke-width="1.3"/>
+  <text x="76" y="273" fill="#e6edf5" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="700">Operator Dashboard</text>
+  <text x="76" y="294" fill="#95abc1" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">Embedded 8-View Dark UI</text>
+  <text x="76" y="310" fill="#3ee0a8" font-family="ui-monospace, Menlo, monospace" font-size="10.5">Strict CSP · Zero Local Storage</text>
+
+  <!-- Go Control Plane -->
+  <rect x="336" y="148" width="250" height="84" rx="9" fill="#142334" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="354" y="173" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14.5" font-weight="700">Go Control Plane API</text>
+  <text x="354" y="194" fill="#a8bed4" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">Tenant RBAC · ETag · Idempotency</text>
+  <text x="354" y="213" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="11">/api/v1 · /metrics · W3C Traces</text>
+
+  <!-- PostgreSQL -->
+  <rect x="336" y="248" width="250" height="72" rx="9" fill="#12212b" stroke="#3ee0a8" stroke-width="1.5"/>
+  <text x="354" y="272" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14.5" font-weight="700">PostgreSQL 16 (stratos_app)</text>
+  <text x="354" y="292" fill="#a8bed4" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">Migrations 001–021 · Role Boundaries</text>
+  <text x="354" y="309" fill="#3ee0a8" font-family="ui-monospace, Menlo, monospace" font-size="11">Durable Jobs · Leases · Fencing</text>
+
+  <!-- ==================== ZONE B NODES ==================== -->
+  <!-- BuildKit Worker -->
+  <rect x="662" y="148" width="276" height="172" rx="9" fill="#121e2c" stroke="#2d4760" stroke-width="1.4"/>
+  <text x="680" y="174" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14.5" font-weight="700">Isolated Build Worker</text>
+  <text x="680" y="194" fill="#95abc1" font-family="ui-monospace, Menlo, monospace" font-size="11">stratos_builder role (least privilege)</text>
+  <line x1="680" y1="205" x2="920" y2="205" stroke="#223548"/>
+  <text x="680" y="226" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Symlink/hook-free commit checkout</text>
+  <text x="680" y="246" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Rootless BuildKit (network=none)</text>
+  <text x="680" y="266" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Trivy CVE Policy (HIGH/CRITICAL)</text>
+  <text x="680" y="286" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Syft SPDX SBOM + Cosign Signing</text>
+  <text x="680" y="306" fill="#3ee0a8" font-family="ui-monospace, Menlo, monospace" font-size="11">Persists passed &amp; rejected findings</text>
+
+  <!-- Private OCI Registry -->
+  <rect x="978" y="168" width="242" height="132" rx="9" fill="#132230" stroke="#3ee0a8" stroke-width="1.4"/>
+  <text x="996" y="198" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14.5" font-weight="700">Private OCI Registry</text>
+  <text x="996" y="220" fill="#95abc1" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">Loopback TLS Gateway</text>
+  <text x="996" y="242" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">Immutable @sha256 Releases</text>
+  <text x="996" y="264" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">Cosign Signatures &amp; Provenance</text>
+  <text x="996" y="286" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="11">127.0.0.1:5443 (Private)</text>
+
+  <!-- ==================== ZONE C NODES ==================== -->
+  <!-- Runtime Worker -->
+  <rect x="60" y="420" width="268" height="218" rx="9" fill="#121e2c" stroke="#2d4760" stroke-width="1.4"/>
+  <text x="78" y="446" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14.5" font-weight="700">Runtime &amp; Placement Worker</text>
+  <text x="78" y="466" fill="#95abc1" font-family="ui-monospace, Menlo, monospace" font-size="11">stratos_executor role + Heartbeats</text>
+  <line x1="78" y1="477" x2="310" y2="477" stroke="#223548"/>
+  <text x="78" y="498" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Capacity-ranked claim &amp; reservation</text>
+  <text x="78" y="518" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Pre-run Cosign digest verification</text>
+  <text x="78" y="538" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Ephemeral 0600 secret injection</text>
+  <text x="78" y="558" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Rootless Docker (cgroups v2 limits)</text>
+  <text x="78" y="578" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Rolling surge &amp; drain lifecycle</text>
+  <text x="78" y="612" fill="#3ee0a8" font-family="ui-monospace, Menlo, monospace" font-size="11">Lease fencing rejects stale workers</text>
+
+  <!-- Health-Gated Proxy Router -->
+  <rect x="382" y="420" width="276" height="218" rx="9" fill="#142334" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="400" y="446" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14.5" font-weight="700">Health-Gated HTTP Router</text>
+  <text x="400" y="466" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="11">Versioned Snapshots + Router Ack</text>
+  <line x1="400" y1="477" x2="640" y2="477" stroke="#23394f"/>
+  <text x="400" y="498" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Weighted Blue-Green &amp; Canary splits</text>
+  <text x="400" y="518" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Stages: 90/10 → 75/25 → 50/50 → 10/90</text>
+  <text x="400" y="538" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Atomic baseline route preservation</text>
+  <text x="400" y="558" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Connection draining before teardown</text>
+  <text x="400" y="578" fill="#d7e4f2" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Real HTTP telemetry per publication</text>
+  <text x="400" y="612" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="11">13.3–92.3 ns weighted selection</text>
+
+  <!-- Application Replicas -->
+  <rect x="708" y="420" width="236" height="218" rx="9" fill="#121e2c" stroke="#2d4760" stroke-width="1.4"/>
+  <text x="726" y="446" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14.5" font-weight="700">App Replicas</text>
+  <text x="726" y="466" fill="#95abc1" font-family="ui-monospace, Menlo, monospace" font-size="11">Non-root UID · Private Loopback</text>
+  <line x1="726" y1="477" x2="926" y2="477" stroke="#223548"/>
+  <rect x="726" y="492" width="200" height="52" rx="7" fill="#102724" stroke="#3ee0a8" stroke-opacity="0.6"/>
+  <text x="740" y="514" fill="#3ee0a8" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">BLUE (Retained Healthy)</text>
+  <text x="740" y="533" fill="#cbe0db" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="11.5">/ready &amp; /health probes · 127.0.0.1</text>
+
+  <rect x="726" y="556" width="200" height="52" rx="7" fill="#142233" stroke="#38bdf8" stroke-opacity="0.7"/>
+  <text x="740" y="578" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="700">GREEN / CANARY</text>
+  <text x="740" y="597" fill="#c7d8ea" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="11.5">Surge / staged traffic candidate</text>
+
+  <!-- Self-Healing & Predictive Autoscaling -->
+  <rect x="988" y="420" width="232" height="102" rx="9" fill="#1c1917" stroke="#f5b942" stroke-width="1.3"/>
+  <text x="1004" y="446" fill="#fde68a" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="700">Self-Healing Reconciler</text>
+  <text x="1004" y="468" fill="#e5d9c3" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Bounded backoff (1s / 2s / 4s)</text>
+  <text x="1004" y="487" fill="#e5d9c3" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Retry budget auto-rollback</text>
+  <text x="1004" y="506" fill="#f5b942" font-family="ui-monospace, Menlo, monospace" font-size="11">Opens deduplicated incidents</text>
+
+  <rect x="988" y="536" width="232" height="102" rx="9" fill="#122128" stroke="#3ee0a8" stroke-width="1.3"/>
+  <text x="1004" y="562" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="14" font-weight="700">Predictive Autoscaling</text>
+  <text x="1004" y="584" fill="#cfe0ec" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Reactive &amp; Holt linear trend</text>
+  <text x="1004" y="603" fill="#cfe0ec" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12">• Cooldowns &amp; bounds clamping</text>
+  <text x="1004" y="622" fill="#3ee0a8" font-family="ui-monospace, Menlo, monospace" font-size="11">SLO error-budget burn guard</text>
+
+  <!-- ==================== ARROWS / FLOWS ==================== -->
+  <!-- GitHub -> Control Plane -->
+  <line x1="294" y1="190" x2="332" y2="190" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+  <!-- Dashboard <-> Control Plane (via diagonal/step) -->
+  <path d="M 294 272 L 314 272 L 314 208 L 332 208" fill="none" stroke="#3ee0a8" stroke-width="1.6" marker-end="url(#arrow-mint)"/>
+  <!-- Control Plane -> PostgreSQL -->
+  <line x1="461" y1="232" x2="461" y2="245" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+  <!-- PostgreSQL -> BuildKit Worker (via LISTEN/NOTIFY) -->
+  <path d="M 586 282 L 620 282 L 620 220 L 658 220" fill="none" stroke="#3ee0a8" stroke-width="1.8" marker-end="url(#arrow-mint)"/>
+  <!-- BuildKit -> OCI Registry -->
+  <line x1="938" y1="234" x2="974" y2="234" stroke="#3ee0a8" stroke-width="1.8" marker-end="url(#arrow-mint)"/>
+  <!-- OCI Registry -> Runtime Worker -->
+  <path d="M 1099 300 L 1099 354 L 220 354 L 220 416" fill="none" stroke="#3ee0a8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-mint)"/>
+  <!-- PostgreSQL -> Runtime Worker -->
+  <path d="M 380 320 L 380 348 L 160 348 L 160 416" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+  <!-- Runtime Worker -> Router -->
+  <line x1="328" y1="529" x2="378" y2="529" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+  <!-- Router -> App Replicas -->
+  <line x1="658" y1="529" x2="704" y2="529" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-cyan)"/>
+  <!-- App Replicas -> Self Healing -->
+  <line x1="944" y1="472" x2="984" y2="472" stroke="#f5b942" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <!-- App Replicas -> Autoscaler -->
+  <line x1="944" y1="586" x2="984" y2="586" stroke="#3ee0a8" stroke-width="1.8" marker-end="url(#arrow-mint)"/>
+
+  <!-- Footer legend -->
+  <g transform="translate(40, 694)">
+    <rect x="0" y="0" width="1200" height="44" rx="8" fill="#0d1521" stroke="#223346"/>
+    <circle cx="24" cy="22" r="5" fill="#38bdf8"/>
+    <text x="36" y="26.5" fill="#b4c6d8" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12.5">Control &amp; Routing Flow</text>
+    <circle cx="212" cy="22" r="5" fill="#3ee0a8"/>
+    <text x="224" y="26.5" fill="#b4c6d8" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12.5">Signed Artifact &amp; Lease Boundary</text>
+    <circle cx="456" cy="22" r="5" fill="#f5b942"/>
+    <text x="468" y="26.5" fill="#b4c6d8" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="12.5">Crash-Loop &amp; Burn Recovery</text>
+    <text x="720" y="26.5" fill="#8ca3ba" font-family="ui-monospace, Menlo, monospace" font-size="11.5">Qualification: Controlled Development Use (Single-Host Multi-Worker)</text>
+  </g>
+</svg>

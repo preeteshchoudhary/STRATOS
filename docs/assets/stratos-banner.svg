@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="STRATOS — Self-Healing Cloud Deployment and Distributed Reliability Control Plane">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b12"/>
+      <stop offset="55%" stop-color="#0b111b"/>
+      <stop offset="100%" stop-color="#0f1826"/>
+    </linearGradient>
+    <radialGradient id="glow-cyan" cx="22%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#0b1016" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-mint" cx="84%" cy="30%" r="48%">
+      <stop offset="0%" stop-color="#3ee0a8" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#0b1016" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3ee0a8"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.2"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e2d40" stroke-width="0.7" stroke-opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="340" rx="16" fill="url(#bg-grad)"/>
+  <rect width="1280" height="340" rx="16" fill="url(#grid)"/>
+  <rect width="1280" height="340" rx="16" fill="url(#glow-cyan)"/>
+  <rect width="1280" height="340" rx="16" fill="url(#glow-mint)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="338.5" rx="15.5" fill="none" stroke="#243447" stroke-width="1.5"/>
+
+  <!-- Left Geometric Mark & Title -->
+  <g transform="translate(76, 62)">
+    <rect x="0" y="0" width="52" height="52" rx="12" fill="#0f1d2c" stroke="#2a435d" stroke-width="1.2"/>
+    <polygon points="26,10 42,26 26,42 10,26" fill="none" stroke="#3ee0a8" stroke-width="2.2"/>
+    <polygon points="26,17 35,26 26,35 17,26" fill="#3ee0a8" fill-opacity="0.85"/>
+    <text x="72" y="23" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600" letter-spacing="2.2">DISTRIBUTED RELIABILITY CONTROL PLANE</text>
+    <text x="70" y="54" fill="#eef4fb" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="38" font-weight="700" letter-spacing="5">STRATOS</text>
+  </g>
+
+  <!-- Subtitle -->
+  <text x="76" y="158" fill="#a8bdd2" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17.5" font-weight="400">
+    Self-healing Git-to-container deployment platform with verified builds,
+  </text>
+  <text x="76" y="185" fill="#a8bdd2" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17.5" font-weight="400">
+    health-gated progressive delivery, predictive scaling, and auto-recovery.
+  </text>
+
+  <!-- Accent divider -->
+  <rect x="76" y="214" width="540" height="2" rx="1" fill="url(#accent-line)"/>
+
+  <!-- Core Capability Pills -->
+  <g transform="translate(76, 242)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
+    <rect x="0" y="0" width="156" height="34" rx="7" fill="#101c2a" stroke="#263b52"/>
+    <circle cx="15" cy="17" r="4" fill="#3ee0a8"/>
+    <text x="27" y="21.5" fill="#d9e6f3">Go + PostgreSQL</text>
+
+    <rect x="168" y="0" width="184" height="34" rx="7" fill="#101c2a" stroke="#263b52"/>
+    <circle cx="183" cy="17" r="4" fill="#38bdf8"/>
+    <text x="195" y="21.5" fill="#d9e6f3">Trivy · Syft · Cosign</text>
+
+    <rect x="364" y="0" width="176" height="34" rx="7" fill="#101c2a" stroke="#263b52"/>
+    <circle cx="379" cy="17" r="4" fill="#38bdf8"/>
+    <text x="391" y="21.5" fill="#d9e6f3">Canary + Blue-Green</text>
+
+    <rect x="552" y="0" width="184" height="34" rx="7" fill="#101c2a" stroke="#263b52"/>
+    <circle cx="567" cy="17" r="4" fill="#3ee0a8"/>
+    <text x="579" y="21.5" fill="#d9e6f3">Crash-Loop Self-Heal</text>
+  </g>
+
+  <!-- Right Technical Pipeline Card -->
+  <g transform="translate(848, 52)">
+    <rect x="0" y="0" width="370" height="236" rx="12" fill="#0d1520" fill-opacity="0.92" stroke="#25394f" stroke-width="1.2"/>
+    <text x="22" y="30" fill="#7f97b0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.6">VERIFIED EXECUTION PIPELINE</text>
+    <line x1="22" y1="42" x2="354" y2="42" stroke="#1e2e40" stroke-width="1"/>
+
+    <!-- Stage rows -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">
+      <rect x="22" y="56" width="332" height="30" rx="6" fill="#121e2d" stroke="#23374c"/>
+      <circle cx="38" cy="71" r="4" fill="#38bdf8"/>
+      <text x="52" y="75" fill="#d7e4f2">01 · Commit Approval &amp; BuildKit</text>
+      <text x="308" y="75" fill="#3ee0a8" font-size="11">SIGNED</text>
+
+      <rect x="22" y="96" width="332" height="30" rx="6" fill="#121e2d" stroke="#23374c"/>
+      <circle cx="38" cy="111" r="4" fill="#38bdf8"/>
+      <text x="52" y="115" fill="#d7e4f2">02 · Trivy Policy &amp; Syft SPDX</text>
+      <text x="314" y="115" fill="#3ee0a8" font-size="11">READY</text>
+
+      <rect x="22" y="136" width="332" height="30" rx="6" fill="#121e2d" stroke="#23374c"/>
+      <circle cx="38" cy="151" r="4" fill="#38bdf8"/>
+      <text x="52" y="155" fill="#d7e4f2">03 · Health-Gated Route Switch</text>
+      <text x="304" y="155" fill="#38bdf8" font-size="11">ACKED</text>
+
+      <rect x="22" y="176" width="332" height="30" rx="6" fill="#121e2d" stroke="#23374c"/>
+      <circle cx="38" cy="191" r="4" fill="#3ee0a8"/>
+      <text x="52" y="195" fill="#d7e4f2">04 · Crash-Loop &amp; Burn Recovery</text>
+      <text x="294" y="195" fill="#3ee0a8" font-size="11">GUARDED</text>
+    </g>
+  </g>
+</svg>
