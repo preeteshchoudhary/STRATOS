@@ -1,7 +1,7 @@
 # STRATOS Handoff
 
 ## Current Repository State
-- Workspace: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS` (reconciled on `main` with `https://github.com/preeteshchoudhary/STRATOS.git`, building cleanly on remote history `e3aabe5` and `bab89fd`; pre-reconciliation backup at `/tmp/stratos-local-backup-2026-12-10.tar.gz`).
+- Workspace: `~/Desktop/STRATOS` (reconciled on `main` with `https://github.com/preeteshchoudhary/STRATOS.git`, building cleanly on remote history `e3aabe5` and `bab89fd`; pre-reconciliation backup at `/tmp/stratos-local-backup-2026-12-10.tar.gz`).
 - Database migrations: `control-plane/migrations/001` through `021` (`021_audit_repairs.sql` added during Master Audit).
 - Live Multipass VM `stratos-node-1` (`192.168.252.2`, Ubuntu 24.04.5 LTS ARM64, 4 CPUs, 7.7 GiB RAM, 19.1 GiB / 58.0 GiB disk) remains untouched and healthy:
   - `curl -sf -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/readyz` -> `204`
