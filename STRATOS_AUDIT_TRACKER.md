@@ -4,7 +4,7 @@ Audit Completed: 2026-12-10
 Mode: `FULL_AUDIT_AND_REPAIR`
 
 ## 1. Repository & Baseline State
-- **Workspace**: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS` (no `.git` directory; 8,586 core Go/SQL/Python/UI lines inspected before repairs, plus migration `021_audit_repairs.sql` and test/repair additions).
+- **Workspace**: `~/Desktop/STRATOS` (no `.git` directory; 8,586 core Go/SQL/Python/UI lines inspected before repairs, plus migration `021_audit_repairs.sql` and test/repair additions).
 - **VM Infrastructure (`stratos-node-1`)**: Running (`Ubuntu 24.04.5 LTS`, `aarch64`, 4 CPUs, 7.7 GiB RAM, 19.1 GiB / 58.0 GiB disk). Live API `/readyz` returned HTTP `204` (`stratos-api-1`, `stratos-postgres-1`, `stratos-registry-gateway-1`, `stratos-registry-registry-1` healthy on baseline schema 008).
 - **Explicit Audit Exclusions**:
   - `.DS_Store` (macOS Finder metadata)
