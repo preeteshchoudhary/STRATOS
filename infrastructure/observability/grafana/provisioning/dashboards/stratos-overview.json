@@ -1,0 +1,39 @@
+{
+  "title": "STRATOS Control Plane & Routing",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Database Readiness",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "stratos_db_ready", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "API Request Rate",
+      "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 },
+      "targets": [{ "expr": "rate(stratos_api_requests_total[1m])", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "API Error Rate (4xx/5xx)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "expr": "rate(stratos_api_errors_total[1m])", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Router Backend Requests & Failures",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "rate(stratos_router_backend_requests_total[1m])", "refId": "A" },
+        { "expr": "rate(stratos_router_backend_failures_total[1m])", "refId": "B" }
+      ]
+    }
+  ]
+}

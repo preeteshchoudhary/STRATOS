@@ -1,0 +1,4 @@
+# Compose override for co-located private workers using PostgreSQL on loopback.
+services:
+  postgres:
+    ports: ["127.0.0.1:${STRATOS_DB_PORT:-55432}:5432"]

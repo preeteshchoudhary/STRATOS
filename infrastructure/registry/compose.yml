@@ -1,0 +1,28 @@
+name: stratos-registry
+services:
+  registry:
+    image: registry@sha256:29172d09b5bc18e830ee72cb587f969766f6305b479daacab52575e1bbc27469
+    environment:
+      REGISTRY_HTTP_ADDR: 127.0.0.1:5000
+      REGISTRY_HTTP_RELATIVEURLS: "true"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["images:/var/lib/registry"]
+    ports: ["127.0.0.1:5443:5443"]
+    restart: unless-stopped
+  gateway:
+    image: nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    network_mode: service:registry
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    user: "65532:65532"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=32m"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${STRATOS_REGISTRY_STATE:?set absolute registry state directory}/gateway:/run/registry:ro
+    restart: unless-stopped
+volumes:
+  images: {}

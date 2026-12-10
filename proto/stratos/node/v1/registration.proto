@@ -1,0 +1,65 @@
+syntax = "proto3";
+package stratos.node.v1;
+option go_package = "stratos.local/proto/node/v1;nodev1";
+
+import "google/protobuf/timestamp.proto";
+
+// Internal RPC contract. The control plane must match node_id against the
+// authenticated certificate and a pre-enrolled identity.
+service NodeRegistry {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+}
+
+enum NodeState {
+  NODE_STATE_UNSPECIFIED = 0;
+  NODE_STATE_REGISTERING = 1;
+  NODE_STATE_READY = 2;
+  NODE_STATE_DEGRADED = 3;
+  NODE_STATE_DRAINING = 4;
+  NODE_STATE_UNREACHABLE = 5;
+  NODE_STATE_OFFLINE = 6;
+  NODE_STATE_QUARANTINED = 7;
+}
+
+message Capacity {
+  uint64 cpu_millis = 1;
+  uint64 memory_bytes = 2;
+  uint64 disk_bytes = 3;
+}
+
+message RegisterRequest {
+  string node_id = 1;
+  string boot_id = 2;
+  string operation_id = 3;
+  string os = 4;
+  string architecture = 5;
+  string failure_domain = 6;
+  Capacity total = 7;
+  Capacity allocatable = 8;
+  repeated string runtime_capabilities = 9;
+  repeated string network_capabilities = 10;
+  repeated string sandbox_modes = 11;
+}
+
+message RegisterResponse {
+  uint64 session_generation = 1;
+  uint32 heartbeat_interval_seconds = 2;
+  NodeState state = 3;
+}
+
+message HeartbeatRequest {
+  string node_id = 1;
+  uint64 session_generation = 2;
+  uint64 sequence = 3;
+  Capacity available = 4;
+  repeated string running_workload_ids = 5;
+  NodeState observed_state = 6;
+  google.protobuf.Timestamp observed_at = 7;
+}
+
+message HeartbeatResponse {
+  uint64 accepted_sequence = 1;
+  NodeState administrative_state = 2;
+  google.protobuf.Timestamp received_at = 3;
+}

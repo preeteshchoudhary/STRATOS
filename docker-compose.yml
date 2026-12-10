@@ -1,0 +1,84 @@
+name: stratos
+x-database-client: &database-client
+  PGHOST: postgres
+  PGDATABASE: stratos
+  PGSSLMODE: disable
+x-binary: &binary
+  build: ./control-plane
+  image: "${COMPOSE_PROJECT_NAME:-stratos}-foundation:local"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [control]
+  pids_limit: 64
+  mem_limit: 192m
+x-owner: &owner
+  <<: *binary
+  environment:
+    <<: *database-client
+    PGUSER: stratos_owner
+    STRATOS_DB_PASSWORD_FILE: /run/owner/password
+  volumes: ["owner-secret:/run/owner:ro"]
+services:
+  init-secrets:
+    image: postgres:16.16-bookworm
+    entrypoint: ["/bin/sh", "/init-secrets.sh"]
+    network_mode: none
+    read_only: true
+    volumes:
+      - owner-secret:/run/owner
+      - app-secret:/run/app
+      - ./scripts/init-secrets.sh:/init-secrets.sh:ro
+  postgres:
+    image: postgres:16.16-bookworm
+    depends_on:
+      init-secrets: {condition: service_completed_successfully}
+    environment:
+      POSTGRES_DB: stratos
+      POSTGRES_USER: stratos_owner
+      POSTGRES_PASSWORD_FILE: /run/owner/password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - db:/var/lib/postgresql/data
+      - owner-secret:/run/owner:ro
+      - app-secret:/run/app:ro
+      - ./infrastructure/postgres/10-api-role.sh:/docker-entrypoint-initdb.d/10-api-role.sh:ro
+    networks: [control]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "stratos_owner", "-d", "stratos"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  migrate:
+    <<: *owner
+    command: ["migrate"]
+    depends_on:
+      postgres: {condition: service_healthy}
+  operator:
+    <<: *owner
+    profiles: [admin]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  api:
+    <<: *binary
+    environment:
+      <<: *database-client
+      PGUSER: stratos_app
+      STRATOS_DB_PASSWORD_FILE: /run/app/password
+      STRATOS_LISTEN: "0.0.0.0:8080"
+      STRATOS_GITHUB_WEBHOOK_SECRET: "${STRATOS_GITHUB_WEBHOOK_SECRET:-}"
+    volumes: ["app-secret:/run/app:ro"]
+    ports: ["127.0.0.1:${STRATOS_PORT:-8080}:8080"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "/stratos", "probe"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+networks:
+  control: {}
+volumes:
+  db: {}
+  app-secret: {}
+  owner-secret: {}

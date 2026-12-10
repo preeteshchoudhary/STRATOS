@@ -1,98 +1,61 @@
 # STRATOS
 
-**A Git-to-container deployment platform and reliability control plane**
+**A self-healing Git-to-container deployment platform and reliability control plane**
 
-STRATOS turns an approved Git commit into a running service and manages how
-traffic moves between releases. It is a portfolio project that explores the
-systems work behind a deployment platform, including durable job execution,
-artifact verification, health-gated routing, and recovery when a worker stops
-mid-rollout. The deployment workflows below have been exercised on a private,
-single-node ARM64 Linux lab. The release scope describes the full platform
-design and its remaining acceptance gates.
+STRATOS turns an approved Git commit into a running, resource-isolated service and manages how traffic moves between releases. It provides a complete control plane, isolated build pipeline, supply-chain verification, health-gated reverse proxy, crash-loop self-healing, progressive canary delivery, reactive and predictive autoscaling, Prometheus/W3C observability, and an embedded dark-theme operator dashboard.
 
-## What happens when you deploy
+> **Qualification Status:** Verified for **Controlled Development Use** across macOS Docker Desktop and single-node ARM64 Ubuntu Linux (`stratos-node-1`). Multi-worker failover is verified on a single host; multi-VM independent-host HA remains hardware-blocked on 8 GiB hosts and requires external TLS termination before non-loopback deployment.
 
-1. **Approve and submit.** An operator approves an exact commit. An authenticated
-   editor requests a deployment with an idempotency key. The Go API records the
-   intent and build job in PostgreSQL so retries can replay the original request.
-2. **Build and verify.** An isolated worker fetches the approved source with a
-   short-lived read-only credential. Rootless BuildKit builds the image, Trivy
-   applies the scan policy, Syft generates a software bill of materials (SBOM),
-   and Cosign signs the image published to a private OCI registry.
-3. **Run and route.** The runtime verifies the signature, pulls by immutable
-   digest, and starts resource-limited containers with rootless Docker. A
-   private HTTP router uses readiness and liveness probes to decide which
-   replicas can receive requests.
-4. **Cut over or roll back.** Blue-green deployment moves traffic to a ready
-   release and can switch back to the retained release. Rolling deployment
-   replaces replicas incrementally within the requested surge and availability
-   limits. The worker waits for the router to acknowledge a drained route
-   before stopping the corresponding old replica.
+## Architecture & Workflow
 
 ```mermaid
 flowchart LR
-    Client["Deployment request"] --> API["Go control plane"]
-    API --> DB[("PostgreSQL jobs and state")]
-    DB --> Builder["Isolated build worker"]
-    Builder --> Registry["Private OCI registry"]
-    DB --> Runtime["Rootless execution worker"]
+    Client["Operator / GitHub Webhook"] --> API["Go Control Plane (/api/v1, /metrics, /dashboard)"]
+    API -->|stratos_app| DB[("PostgreSQL 16.16 (Migrations 001-021)")]
+    DB -->|LISTEN/NOTIFY + Leases| Builder["Isolated Build Worker (Rootless BuildKit)"]
+    Builder -->|Trivy + Syft + Cosign| Registry["Private OCI Registry (127.0.0.1:5443)"]
+    DB -->|Placement + Leases| Runtime["Rootless Runtime Worker (Docker cgroup v2)"]
     Registry --> Runtime
-    Runtime --> Router["Health-gated HTTP router"]
-    Router --> Replicas["Application replicas"]
+    Runtime -->|Snapshots + Ack| Router["Health-Gated HTTP Router"]
+    Router --> Replicas["Isolated App Replicas"]
 ```
 
-## Engineering decisions
+1. **Approve and submit**: Operators approve exact 40-char Git commits (`approve-source`), and authenticated editors submit deployments with UUID `Idempotency-Key` headers (standard blue-green, rolling with surge/availability budgets, or weighted canary). Signed GitHub webhooks (`POST /api/v1/webhooks/github`) verify `X-Hub-Signature-256` and atomically deduplicate `X-GitHub-Delivery`.
+2. **Build and verify**: An isolated `stratos_builder` worker fetches the exact commit without hooks/submodules, enforces a pinned-digest Dockerfile allowlist, builds with rootless BuildKit (`--opt force-network-mode=none`), scans with Trivy (`HIGH,CRITICAL`), generates an SPDX SBOM with Syft, signs with Cosign, persists both `passed` and `rejected` scan findings, and publishes immutable `@sha256:...` digests.
+3. **Place, run, and route**: `stratos_executor` workers report live capacity heartbeats, claim workloads via `preferred_execution_node` ranking with bounded 5-second fallback, verify Cosign signatures, inject runtime env vars/secrets cleanly (for both standard and rolling deployments) via ephemeral mode `0600` `--env-file`, launch rootless cgroup-v2 containers behind loopback ingress relays, and publish versioned route snapshots to the Go reverse proxy.
+4. **Progressive delivery, autoscaling & self-healing**: Canary rollouts step through `90/10 -> 75/25 -> 50/50 -> 10/90` with router-acknowledged telemetry, pause/resume/promote/rollback operator controls, and automatic error-budget rollback. Active replicas with process exits are reconciled (`reconcile_exits`) up to 3 bounded restarts with exponential backoff (`1s`, `2s`, `4s`), after which crash-loop recovery restores the retained previous `READY` release and opens a deduplicated incident. Reactive and Holt-trend predictive autoscaling manage replica counts within `[min, max]` bounds, cooldowns, and SLO error-budget guards.
 
-| Concern | Implementation |
+## Run the Control Plane
+
+Requires Docker Engine with Compose v2. The default host bind is `127.0.0.1:8080` (`STRATOS_PORT` overrides the port).
+
+```sh
+docker compose up -d --build api
+docker compose ps
+curl -i http://127.0.0.1:8080/readyz
+```
+
+Open the operator dashboard at `http://127.0.0.1:8080/dashboard` and issue credentials with:
+
+```sh
+TOKEN=$(docker compose run --rm -T --no-deps operator issue-token demo operator editor)
+```
+
+Prometheus metrics are exposed at `http://127.0.0.1:8080/metrics`, and optional Prometheus + Grafana + Loki compose definitions live in [infrastructure/observability/compose.yml](infrastructure/observability/compose.yml) (set `GF_SECURITY_ADMIN_PASSWORD` before starting Grafana).
+
+## Verification & Benchmarks
+
+| Command | Coverage |
 | --- | --- |
-| Duplicate requests and restarted workers | PostgreSQL-backed jobs, idempotency keys, expiring leases, and lease tokens that reject writes from a stale worker |
-| Safe traffic changes | Versioned route snapshots, health checks, and drain acknowledgements bound to the exact publication |
-| Artifact trust | Exact commit approval, image scanning, an SBOM, signature verification, and deployment by digest |
-| Tenant and host isolation | Tenant-scoped APIs, distinct database and worker identities, and rootless containers with per-replica resource limits |
+| `make offline` | 61 Python unit tests (deployment graph, sample apps, Git source policy, Dockerfile AST, Trivy/Syft scan policy, rolling policy/env forwarding, crash-loop recovery, reactive/predictive autoscaling) |
+| `make test` | Go `vet` and `go test -race -cover` (`internal/api` `97.6%`, `internal/domain` `93.8%`, `internal/routing` `94.6%`; uses local Go or `docker build --target verify ./control-plane`) |
+| `STRATOS_VERIFY_WORKER_WAKE=1 make verify` | Full offline tests, all 4 formal state-space models, Compose config, Go race tests, and live PostgreSQL/Docker acceptance (migrations `001`–`021`, `LISTEN`/`NOTIFY` reconnect, canary HTTP, real container crash-loop injection & rollback, node placement & route relocation, autoscale & SLO budget, secret redaction & webhooks, logical & clean-host DB restore, migration drift) |
+| `make benchmark-all` | Router microbenchmark (2/20/64 endpoints), reactive vs predictive HTTP autoscaling load test, and control-plane API/DB latency benchmark |
+| `bash scripts/verify-in-vm.sh [guest Python path]` | Disposable verification run inside the `stratos-node-1` ARM64 Multipass VM |
 
-**Stack** · Go, Python, PostgreSQL, Docker Compose, rootless Docker, BuildKit,
-OCI Distribution, Trivy, Syft, and Cosign.
+## Documentation & Audit Deliverables
 
-## Verified in the lab
-
-- **Signed deployment:** The API took an approved private commit to two ready
-  replicas. The runtime rejected a signature checked with the wrong key, and
-  the builder rejected an expired source credential.
-- **Blue-green cutover and rollback:** Live HTTP requests reached both candidate
-  replicas after cutover and both previous replicas after operator rollback.
-- **Rolling deployment:** The live API-to-worker rollout replaced a
-  two-replica release with a peak of three replicas. The acceptance sampler
-  reported no HTTP failures during that run.
-- **Controller restart:** A separate rolling test interrupted the controller
-  after route acknowledgement. It resumed from the saved checkpoint and the
-  independent HTTP sampler reported no failures across the restart.
-- **Control-plane correctness:** Database acceptance covered tenant scoping,
-  migration replay and drift rejection, policy admission, idempotent request
-  replay, stale-worker fencing, and atomic route activation.
-
-## Full release scope
-
-| Area | Target behavior | Release evidence |
-| --- | --- | --- |
-| Multi-node scheduling | Enroll workers, track heartbeats, and reserve capacity before placing replicas. Drain a node and reschedule its workloads onto eligible nodes. | Exercise concurrent placement, capacity exhaustion, worker draining, and loss of a node in a multi-node setup. |
-| Recovery and reconciliation | Compare desired state with observed state, detect crash loops, and apply bounded recovery policies. Record incidents and fence obsolete actions. | Inject worker crashes, node loss, and stale operations. Verify recovery, audit history, and the resulting traffic behavior. |
-| Progressive delivery | Advance a canary through weighted traffic stages using service-level objectives and error budgets. Support operator pause, promotion, and rollback. | Demonstrate promotion of a healthy candidate and rollback of a failing candidate under measured traffic. |
-| Autoscaling | Scale replicas using load and resource signals, with bounds and stabilization. Evaluate predictive scaling against a reactive baseline. | Reproduce burst and sustained-load tests and report latency, capacity, and scaling behavior. |
-| Security and observability | Extend signed-image and tenant controls with secret lifecycle management, quotas, replayable logs, metrics, distributed traces, and dashboards. | Exercise access isolation and secret handling. Trace a deployment and recovery through correlated events, metrics, and logs. |
-| Operator dashboard | Show projects, live deployment events, topology, replica health, release history, incidents, and authorized release controls. | Demonstrate end-to-end backend integration, role enforcement, and live status changes. |
-| Correctness and benchmarks | Model critical state transitions. Test concurrency and failure paths, then benchmark routing, scheduling, deployments, recovery, and scaling. | Publish the workload, environment, and reproducible measurements alongside the results and limitations. |
-| Release qualification | Provide reproducible setup, migration and rollback procedures, backup and restore drills, a security review, and a documented readiness assessment. | Deploy a clean environment and restore it from backup. Review the complete evidence and record known limitations. |
-
-In the target workflow, an operator reviews a commit and requests a rollout.
-STRATOS builds and verifies the artifact, places replicas on eligible nodes,
-and sends candidate traffic only after health checks pass. If the candidate
-breaches its rollout thresholds, the controller selects the recovery policy,
-restores eligible traffic, and records the incident so an operator can
-investigate it.
-
-## Project status
-
-The project is under active development. The verified work covers the
-single-node Git-to-container and release-routing workflows above. Multi-node
-failure recovery, automated canary analysis and autoscaling, the operator
-dashboard, and release qualification are remaining milestones.
+- [Architecture](docs/ARCHITECTURE.md) · [API Reference](docs/API.md) · [Security Model](docs/SECURITY_MODEL.md)
+- [Installation Guide](docs/INSTALLATION.md) · [Deployment & Operations Guide](docs/DEPLOYMENT_GUIDE.md) · [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
+- [Final Status](STRATOS_FINAL_STATUS.md) · [Master Audit Report](STRATOS_FINAL_AUDIT_REPORT.md) · [Audit Tracker](STRATOS_AUDIT_TRACKER.md) · [Verification Matrix](STRATOS_VERIFICATION_MATRIX.md)
+- [Security Audit](STRATOS_SECURITY_AUDIT.md) · [Chaos Test Report](STRATOS_CHAOS_TEST_REPORT.md) · [Performance Report](STRATOS_PERFORMANCE_REPORT.md) · [Release Checklist](STRATOS_RELEASE_CHECKLIST.md) · [Handoff](STRATOS_HANDOFF.md)

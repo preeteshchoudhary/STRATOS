@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STRATOS Operations</title>
+  <link rel="stylesheet" href="/dashboard/style.css">
+  <script type="module" src="/dashboard/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◆</span>
+      <strong>STRATOS</strong>
+      <span class="subtitle">Control Plane &amp; Reliability Console</span>
+    </div>
+    <div class="topbar-right">
+      <span id="role-badge" class="badge" hidden></span>
+      <span id="health-pill" class="pill">Checking API…</span>
+      <button id="disconnect" type="button" class="btn-ghost" hidden>Disconnect</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="connect-card" class="auth-shell">
+      <div class="auth-hero">
+        <h1>Operator Authentication</h1>
+        <p class="muted">Enter a tenant-scoped bearer token. Credentials stay strictly in page memory and are cleared on reload or disconnect.</p>
+      </div>
+      <form id="connect" class="stack">
+        <label for="token">Bearer Access Token</label>
+        <div class="row">
+          <input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="43-character bearer token">
+          <button type="submit" class="btn-primary">Connect</button>
+        </div>
+      </form>
+      <p id="status" role="status" class="status-line"></p>
+    </section>
+
+    <div id="workspace" class="shell" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-label">Project Scope</div>
+          <select id="projects" aria-label="Select a project"></select>
+          <button id="more" type="button" class="btn-secondary btn-sm" hidden>Load more projects</button>
+        </div>
+
+        <nav class="nav-list" aria-label="Console Sections">
+          <button type="button" class="nav-item active" data-view="overview">Overview</button>
+          <button type="button" class="nav-item" data-view="deployments">Deployments &amp; Logs</button>
+          <button type="button" class="nav-item" data-view="topology">Nodes &amp; Topology</button>
+          <button type="button" class="nav-item" data-view="security">Supply Chain &amp; SBOM</button>
+          <button type="button" class="nav-item" data-view="incidents">Incidents &amp; Recovery</button>
+          <button type="button" class="nav-item" data-view="autoscale">Autoscaling &amp; SLO</button>
+          <button type="button" class="nav-item" data-view="env">Env &amp; Secrets</button>
+          <button type="button" class="nav-item" data-view="observability">Observability &amp; Traces</button>
+        </nav>
+
+        <div class="sidebar-section editor-only" id="create-project-box" hidden>
+          <div class="sidebar-label">New Project</div>
+          <form id="create-project" class="stack-sm">
+            <input id="new-slug" required pattern="[a-z][a-z0-9]*(-[a-z0-9]+)*" placeholder="project-slug" spellcheck="false">
+            <div class="grid-3">
+              <input id="new-replicas" type="number" min="1" max="20" value="2" title="Replicas" aria-label="Replicas">
+              <input id="new-cpu" type="number" min="10" max="8000" value="250" title="CPU millicores" aria-label="CPU millicores">
+              <input id="new-mem" type="number" min="16" max="16384" value="128" title="Memory MiB" aria-label="Memory MiB">
+            </div>
+            <button type="submit" class="btn-secondary btn-sm">Create Project</button>
+          </form>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="project-banner">
+          <div>
+            <h1 id="project-title">Platform Overview</h1>
+            <p id="project-spec" class="muted"></p>
+          </div>
+          <div id="live-status" class="status-pill">Polling 1.5s</div>
+        </div>
+
+        <!-- VIEW: OVERVIEW -->
+        <div id="view-overview" class="view-pane">
+          <div class="kpi-grid" id="overview-kpis"></div>
+          <div class="panel-grid">
+            <div class="card">
+              <h2>Project Spec &amp; Generation</h2>
+              <div id="spec-summary" class="kv-list"></div>
+              <form id="edit-spec" class="stack-sm editor-only" hidden>
+                <h3>Update Desired Spec (Optimistic ETag)</h3>
+                <div class="grid-3">
+                  <label>Replicas<input id="spec-replicas" type="number" min="1" max="20" required></label>
+                  <label>CPU (mCPU)<input id="spec-cpu" type="number" min="10" max="8000" required></label>
+                  <label>Memory (MiB)<input id="spec-mem" type="number" min="16" max="16384" required></label>
+                </div>
+                <button type="submit" class="btn-primary btn-sm">Apply Spec</button>
+              </form>
+            </div>
+            <div class="card">
+              <h2>Recent Open Incidents</h2>
+              <ol id="overview-incidents" class="timeline"></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: DEPLOYMENTS -->
+        <div id="view-deployments" class="view-pane" hidden>
+          <div class="card editor-only" id="deploy-card" hidden>
+            <h2>Trigger Approved Deployment</h2>
+            <form id="deploy" class="stack-sm">
+              <div class="grid-deploy">
+                <label>Approved Git Commit (40-char hex)
+                  <input id="commit" required pattern="[a-f0-9]{40}" spellcheck="false" placeholder="eef2e1277e3ca19467c703e69df8391ec1910b53">
+                </label>
+                <label>Strategy
+                  <select id="strategy">
+                    <option value="standard">Standard (Blue-Green)</option>
+                    <option value="rolling">Rolling (Zero-Downtime Surge)</option>
+                    <option value="canary">Canary (90/10 Progressive)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row">
+                <button type="submit" class="btn-primary">Submit Deployment</button>
+                <button type="button" id="btn-bg-rollback" class="btn-danger btn-sm">Rollback Active Route</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Release History</h2>
+              <div id="canary-controls" class="row" hidden>
+                <button type="button" data-canary="pause" class="btn-secondary btn-sm">Pause Canary</button>
+                <button type="button" data-canary="resume" class="btn-secondary btn-sm">Resume Canary</button>
+                <button type="button" data-canary="promote" class="btn-primary btn-sm">Promote</button>
+                <button type="button" data-canary="rollback" class="btn-danger btn-sm">Rollback Canary</button>
+              </div>
+            </div>
+            <select id="history" aria-label="Recent deployments"></select>
+            <p id="artifact" class="mono-box"></p>
+            <h3>Live Deployment Events</h3>
+            <ol id="events" class="timeline"></ol>
+          </div>
+        </div>
+
+        <!-- VIEW: TOPOLOGY & NODES -->
+        <div id="view-topology" class="view-pane" hidden>
+          <div class="card">
+            <h2>Project Route &amp; Replica Topology</h2>
+            <div id="topology-details" class="kv-list"></div>
+          </div>
+          <div class="card">
+            <h2>Execution Nodes</h2>
+            <div id="nodes-list" class="node-grid"></div>
+          </div>
+        </div>
+
+        <!-- VIEW: SUPPLY CHAIN & SBOM -->
+        <div id="view-security" class="view-pane" hidden>
+          <div class="card">
+            <h2>Artifact Provenance &amp; Supply Chain Attestation</h2>
+            <div id="provenance-details" class="kv-list"></div>
+            <h3>Scanner Findings (Trivy / Syft / Cosign)</h3>
+            <ol id="scan-findings" class="timeline"></ol>
+          </div>
+        </div>
+
+        <!-- VIEW: INCIDENTS -->
+        <div id="view-incidents" class="view-pane" hidden>
+          <div class="card">
+            <h2>Incidents &amp; Self-Healing Recovery Events</h2>
+            <ol id="incidents" class="timeline"></ol>
+          </div>
+        </div>
+
+        <!-- VIEW: AUTOSCALING -->
+        <div id="view-autoscale" class="view-pane" hidden>
+          <div class="panel-grid">
+            <div class="card">
+              <h2>Autoscaling Policy</h2>
+              <form id="autoscale-form" class="stack-sm">
+                <div class="grid-2">
+                  <label>Enabled<select id="as-enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+                  <label>Mode<select id="as-mode"><option value="reactive">Reactive</option><option value="predictive">Predictive (Holt Trend)</option></select></label>
+                  <label>Min Replicas<input id="as-min" type="number" min="1" max="20" required></label>
+                  <label>Max Replicas<input id="as-max" type="number" min="1" max="20" required></label>
+                  <label>Target RPS / Replica<input id="as-rps" type="number" min="1" step="1" required></label>
+                  <label>Target p95 Latency (ms)<input id="as-p95" type="number" min="1" step="1" required></label>
+                  <label>Cooldown (s)<input id="as-cooldown" type="number" min="0" max="3600" required></label>
+                </div>
+                <div class="stack-sm editor-only" id="as-actions" hidden>
+                  <div class="row">
+                    <button type="submit" class="btn-primary btn-sm">Save Policy</button>
+                  </div>
+                  <h3>Evaluate Load Window</h3>
+                  <div class="grid-2">
+                    <label>RPS History (CSV)<input id="as-eval-series" value="30,55,95" spellcheck="false" aria-label="RPS History"></label>
+                    <label>p95 Latency (ms)<input id="as-eval-p95" type="number" min="0" step="1" value="42" aria-label="Sample p95 Latency"></label>
+                    <label>Requests<input id="as-eval-req" type="number" min="0" step="1" value="200" aria-label="Sample Requests"></label>
+                    <label>Errors<input id="as-eval-err" type="number" min="0" step="1" value="0" aria-label="Sample Errors"></label>
+                  </div>
+                  <div class="row">
+                    <button type="button" id="btn-as-eval" class="btn-secondary btn-sm">Evaluate Load</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div class="card">
+              <h2>SLO Error Budget</h2>
+              <div id="slo-budget" class="kv-list"></div>
+              <h3>Recent Scaling Decisions</h3>
+              <ol id="as-decisions" class="timeline"></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: ENV & SECRETS -->
+        <div id="view-env" class="view-pane" hidden>
+          <div class="card">
+            <h2>Runtime Environment Variables &amp; Redacted Secrets</h2>
+            <form id="env-form" class="row editor-only" hidden>
+              <input id="env-key" required pattern="[A-Z][A-Z0-9_]*" placeholder="ENV_KEY" spellcheck="false">
+              <input id="env-val" required placeholder="value" autocomplete="off">
+              <label class="checkbox"><input id="env-secret" type="checkbox"> Secret</label>
+              <button type="submit" class="btn-primary btn-sm">Set</button>
+            </form>
+            <ol id="env-list" class="timeline"></ol>
+          </div>
+        </div>
+
+        <!-- VIEW: OBSERVABILITY -->
+        <div id="view-observability" class="view-pane" hidden>
+          <div class="card">
+            <h2>Live Control Plane Prometheus Metrics</h2>
+            <div id="metrics-cards" class="kpi-grid"></div>
+          </div>
+          <div class="card">
+            <h2>Distributed Trace Spans (W3C Traceparent)</h2>
+            <ol id="trace-list" class="timeline"></ol>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
