@@ -8,6 +8,8 @@ STRATOS turns an approved Git commit into a signed container release, routes tra
 
 **Go · Python · PostgreSQL · Docker · BuildKit · Trivy · Syft · Cosign · Prometheus**
 
+[Latest development release: v1.0.0-beta.2](https://github.com/preeteshchoudhary/STRATOS/releases/tag/v1.0.0-beta.2) · [CI workflow](https://github.com/preeteshchoudhary/STRATOS/actions/workflows/foundation.yml)
+
 [Live Demo Preview](#live-demonstration) · [Architecture](#architecture) · [Dashboard Showcase](docs/SHOWCASE.md) · [Verification](#verified-engineering-results) · [Quick Start](#quick-start) · [Limitations](#known-limitations)
 
 > **Release qualification:** **VERIFIED FOR CONTROLLED DEVELOPMENT USE** across macOS Docker Desktop and a single ARM64 Ubuntu Linux node (`stratos-node-1`). Independent physical-host failover and unrestricted production readiness are not established.
@@ -18,7 +20,7 @@ STRATOS turns an approved Git commit into a signed container release, routes tra
 
 Watch real runtime traffic progression, weighted canary routing, automatic HTTP 5xx error-budget rollback, controlled crash-loop recovery (`1s / 2s / 4s` exponential backoff), and predictive autoscaling in the embedded console:
 
-- **Full Demonstration Video (`1920×1080`, `30 FPS`, H.264, `2m 41s`)**: [`docs/assets/demo/stratos-demo.mp4`](docs/assets/demo/stratos-demo.mp4) *(also attached to release `v1.0.0-beta.1`)*
+- **Full Demonstration Video (`1920×1080`, `30 FPS`, H.264, `2m 41s`)**: [`docs/assets/demo/stratos-demo.mp4`](docs/assets/demo/stratos-demo.mp4) · [Download from the latest beta release](https://github.com/preeteshchoudhary/STRATOS/releases/download/v1.0.0-beta.2/stratos-demo.mp4)
 - **Interactive Screenshot Gallery (12 Views)**: [`docs/SHOWCASE.md`](docs/SHOWCASE.md)
 
 ![STRATOS Live Workflow Preview — Deployment to Canary Rollback and Crash-Loop Self-Healing](docs/assets/demo/stratos-preview.gif)
@@ -77,7 +79,7 @@ Recorded release qualification on **December 10, 2026** (see [`STRATOS_VERIFICAT
 
 | Verification Check | Observed Result |
 | --- | ---: |
-| Python offline unit suite (`make offline`) | **61 / 61 passed** |
+| Python offline unit suite (`make offline`) | **63 / 63 passed** after the beta.2 regression fix |
 | PostgreSQL end-to-end acceptance (`tests/acceptance.py`) | **22 / 22 passed** |
 | Host verification (`STRATOS_VERIFY_WORKER_WAKE=1 make verify`) | **9 / 9 checks passed** |
 | ARM64 Linux VM qualification (`scripts/verify-in-vm.sh`) | **9 / 9 checks passed** |
@@ -85,6 +87,8 @@ Recorded release qualification on **December 10, 2026** (see [`STRATOS_VERIFICAT
 | Bounded formal models (`verification/*.py`) | **4 models · 727 states · 2,218 transitions** |
 | Live Chromium console UI audit (desktop + `390×844` mobile) | **0 console errors · 0 horizontal overflow** |
 | Fresh installation & clean-host `pg_restore` drill | **Passed** |
+
+The beta.2 release fixed report-directory creation on fresh CI runners. [Successful foundation workflow](https://github.com/preeteshchoudhary/STRATOS/actions/runs/48552502863) confirms the offline, Go, Compose and acceptance checks.
 
 Note: Go race detection and `go vet` passed cleanly; the opt-in worker `LISTEN`/`NOTIFY` database reconnect check (`STRATOS_VERIFY_WORKER_WAKE=1`) ran and passed on the Mac host (`make verify` inside the default VM script runs non-`WORKER_WAKE` checks).
 
