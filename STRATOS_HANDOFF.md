@@ -1,7 +1,7 @@
 # STRATOS Handoff
 
 ## Current Repository State
-- Workspace: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS` (no `.git` directory in workspace).
+- Workspace: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS` (reconciled on `main` with `https://github.com/preeteshchoudhary/STRATOS.git`, building cleanly on remote history `e3aabe5` and `bab89fd`; pre-reconciliation backup at `/tmp/stratos-local-backup-2026-12-10.tar.gz`).
 - Database migrations: `control-plane/migrations/001` through `021` (`021_audit_repairs.sql` added during Master Audit).
 - Live Multipass VM `stratos-node-1` (`192.168.252.2`, Ubuntu 24.04.5 LTS ARM64, 4 CPUs, 7.7 GiB RAM, 19.1 GiB / 58.0 GiB disk) remains untouched and healthy:
   - `curl -sf -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/readyz` -> `204`
@@ -17,10 +17,10 @@
   - `infrastructure/observability/compose.yml` & `Makefile` & test suites (`api_test.go`, `test_scan.py`, `test_workers.py`, `tests/acceptance.py`).
 
 ## Verified Post-Repair Execution Commands
-- `make offline` -> `Ran 61 tests in 1.165s — OK`
-- `make test` -> `go vet` & `go test -race -cover` (`internal/api` 58.5%, `internal/domain` 37.5%, `internal/routing` 88.0%) — exited `0`
-- `STRATOS_VERIFY_WORKER_WAKE=1 make verify` -> `.stratos-results/459bdd6e-5cee-428d-afce-4f7edbac052f.json` (all `9` checks exited `0`)
-- `bash scripts/verify-in-vm.sh` -> `.stratos-results/vm-verify.8RHEUWhK` (exited `0` on `stratos-node-1`)
+- `make offline` -> `Ran 61 tests in 1.784s — OK`
+- `make test` -> `go vet -mod=readonly ./...` & `go test -mod=readonly -race -cover`: `internal/api` **`97.6%`**, `internal/domain` **`93.8%`**, `internal/routing` **`94.6%`** — exited `0`
+- `STRATOS_VERIFY_WORKER_WAKE=1 make verify` -> `.stratos-results/e4c0af50-25e3-4ed3-acf4-f415e89762cc.json` (all `9/9` checks exited `0`, including worker DB reconnect `worker-db-reconnect-stratos-test-2300db0b29e8.json`)
+- `bash scripts/verify-in-vm.sh` -> `.stratos-results/vm-verify.XGc1zrrZ` (exited `0` on `stratos-node-1`, VM report `/tmp/stratos-qualification.Wq8hEaw4/.stratos-results/5f622756-8082-4cd6-8a2a-85acf702d673.json` `9/9` exit `0`)
 - `make benchmark-all` -> exited `0` (router `13.33–92.29 ns/op`, autoscale 430 reqs/mode `0` errors, platform API/DB latencies `.stratos-results/benchmark-platform-2026-12-10.json`)
 - Fresh isolated workspace installation drill (`stratos-fresh-install`) -> `PASS` (`14s`)
 - Live Chromium dashboard audit (`http://127.0.0.1:18088/dashboard`) -> `0` console errors, `0` HTTP `>=400` browser requests, `0` mobile `390x844` overflow
