@@ -31,7 +31,7 @@ Command Executed: `make benchmark-all` (`task-918`, exit code `0`)
 
 ## 3. Control-Plane API & PostgreSQL Placement Latency (`scripts/benchmark_platform.py`)
 
-Source: [`.stratos-results/benchmark-platform-2026-12-10.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/benchmark-platform-2026-12-10.json)
+Source: `.stratos-results/benchmark-platform-2026-12-10.json` (local verification artifact; not committed)
 
 | Workload | Sample Size / Concurrency | p50 (`ms`) | p95 (`ms`) | p99 (`ms`) | Total / Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Source: [`.stratos-results/benchmark-platform-2026-12-10.json`](file:///Users/pr
 
 ## 4. Predictive vs Reactive Autoscaling Load Benchmark (`scripts/benchmark_autoscale.py`)
 
-Source: [`.stratos-results/benchmark-autoscale-2026-12-10.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/benchmark-autoscale-2026-12-10.json)  
+Source: `.stratos-results/benchmark-autoscale-2026-12-10.json` (local verification artifact; not committed)  
 Workload: 10-step burst ramp (`30 -> 220 -> 30 RPS`) across `430` real HTTP requests per mode against bounded-concurrency loopback HTTP replicas (`target_rps_per_replica=40`, `target_p95_latency_ms=25`).
 
 | Mode | Total Requests | Errors | Overall p95 (`ms`) | Overall p99 (`ms`) | Peak Replicas | Step-0 Burst p95 (`ms`) | Step-1 Forecast Behavior |
