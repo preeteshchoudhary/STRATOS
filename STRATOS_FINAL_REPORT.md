@@ -1,7 +1,7 @@
 # STRATOS Final Completion Report
 
 Date: 2026-12-10  
-Workspace: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS`
+Workspace: `~/Desktop/STRATOS`
 
 ---
 
@@ -32,7 +32,7 @@ All feasible engineering, security, observability, dashboard UI, formal model, b
 
 | Phase | Roadmap Scope | Status | Verification Evidence |
 | --- | --- | --- | --- |
-| **Phase 0** | Operating modes, trust boundaries, resource model, state graph, ADR | **COMPLETE** | [ARCHITECTURE.md](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/docs/ARCHITECTURE.md), [SECURITY_MODEL.md](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/docs/SECURITY_MODEL.md), [0001-foundation.md](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/docs/adr/0001-foundation.md), `test_foundation.py` |
+| **Phase 0** | Operating modes, trust boundaries, resource model, state graph, ADR | **COMPLETE** | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [SECURITY_MODEL.md](docs/SECURITY_MODEL.md), [0001-foundation.md](docs/adr/0001-foundation.md), `test_foundation.py` |
 | **Phase 1** | Control-plane REST API, PostgreSQL, RBAC, tenant isolation, migrations, drift rejection | **COMPLETE** | `internal/api`, `001`–`004`, `tests/acceptance.py` (`062477d5-b50a-4f33-8b1b-f0de39e7324e.json`) |
 | **Phase 2** | GitHub App source auth, BuildKit, Trivy, Syft, Cosign, private OCI registry, rootless runtime | **COMPLETE** | `stratos-node-1` live Green release `565c0295-93cd-432d-897b-d88b0e711104`, `test_workers.py`, `test_scan.py`, `test_private_source.py`, `test_registry.py` |
 | **Phase 3** | Private routing, health gates, blue-green cutover/rollback, rolling release drain & checkpointing | **COMPLETE** | `internal/routing/proxy_test.go`, `tests/acceptance.py`, `tests/test_readiness.py` |
@@ -73,24 +73,24 @@ All checks below ran after the final code edit (except browser/benchmarks listed
    - Command: `python3 -m unittest discover -s tests -v`
    - Result: **60 tests passed in 1.138s (`OK`)**, 0 failed, 0 skipped.
 2. **Full Host Verification Suite (`STRATOS_VERIFY_WORKER_WAKE=1 make verify`)**:
-   - Report: [`.stratos-results/062477d5-b50a-4f33-8b1b-f0de39e7324e.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/062477d5-b50a-4f33-8b1b-f0de39e7324e.json) (exited `0`).
+   - Report: `.stratos-results/062477d5-b50a-4f33-8b1b-f0de39e7324e.json` (local verification artifact; not committed) (exited `0`).
    - Checks executed (`exit_code: 0` on all 9):
      - `offline` (60 tests)
-     - `formal_canary` (391 states, 1,054 transitions; [`.stratos-results/formal-canary-model.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/formal-canary-model.json))
-     - `formal_placement` (192 states, 848 transitions; [`.stratos-results/formal-placement-model.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/formal-placement-model.json))
-     - `formal_recovery` (114 states, 254 transitions; [`.stratos-results/formal-recovery-model.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/formal-recovery-model.json))
-     - `formal_autoscale` (30 states, 62 transitions; [`.stratos-results/formal-autoscale-model.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/formal-autoscale-model.json))
+     - `formal_canary` (391 states, 1,054 transitions; `.stratos-results/formal-canary-model.json` (local verification artifact; not committed))
+     - `formal_placement` (192 states, 848 transitions; `.stratos-results/formal-placement-model.json` (local verification artifact; not committed))
+     - `formal_recovery` (114 states, 254 transitions; `.stratos-results/formal-recovery-model.json` (local verification artifact; not committed))
+     - `formal_autoscale` (30 states, 62 transitions; `.stratos-results/formal-autoscale-model.json` (local verification artifact; not committed))
      - `compose` (`docker compose config --quiet`)
      - `engine` (`docker info --format {{.ServerVersion}}`)
      - `go` (`go vet -mod=readonly ./... && go test -mod=readonly -race -cover ./...`: `internal/api` 53.3%, `internal/domain` 40.0%, `internal/routing` 88.0%; `cmd/*`, `internal/config`, `internal/store`, `migrations` compiled/vetted with 0.0% unit coverage and exercised in `postgres_api`)
      - `postgres_api` (all disposable Compose + PostgreSQL 16.16 + API + Go router + worker/container acceptance checks including DB restart wake-up, canary HTTP weighting/restart fencing, real `POST /dev/crash` crash-loop injection/rollback/incident resolve, multi-node claim/fencing/relocation, predictive autoscale + SLO budget, secret redaction, provenance, GitHub HMAC webhook dedup, W3C tracing, clean-host `pg_restore`, and migration drift rejection).
 3. **Disposable Qualification inside `stratos-node-1` VM (`bash scripts/verify-in-vm.sh`)**:
-   - Log: [`.stratos-results/vm-verify.tGyQda4O`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/vm-verify.tGyQda4O) (exited `0`, VM result `/tmp/stratos-qualification.EbjQmXDC/.stratos-results/8c612676-552f-4530-b071-66ef161abdb4.json`).
+   - Log: `.stratos-results/vm-verify.tGyQda4O` (local verification artifact; not committed) (exited `0`, VM result `/tmp/stratos-qualification.EbjQmXDC/.stratos-results/8c612676-552f-4530-b071-66ef161abdb4.json`).
    - Passed all `offline`, 4 formal models, `compose`, `engine`, `go` race/vet, and `postgres_api` acceptance suites on native Linux ARM64 inside the VM without altering the live VM database or Green deployment.
 4. **Observability Compose Validation**:
    - `docker compose -f infrastructure/observability/compose.yml config --quiet` -> exited `0`.
 5. **Live Browser Verification**:
-   - Report: [`.stratos-results/dashboard-browser-2026-12-10.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/dashboard-browser-2026-12-10.json).
+   - Report: `.stratos-results/dashboard-browser-2026-12-10.json` (local verification artifact; not committed).
    - Executed in real Chromium against disposable API (`127.0.0.1:18088`): tested Bearer login, Overview, Deployments & live event stream, Nodes & Topology, Supply Chain & Trivy findings, Incidents & Resolve action, Autoscaling & SLO evaluation, Env & redacted Secrets (`MASKED`), Observability Prometheus `/metrics` & Traces, `390x844` responsive mobile viewport, and clean Disconnect. Reported `console_errors: 0` and `network_errors_4xx_5xx: 0`. Disposable environment torn down afterwards.
 
 ---
@@ -125,14 +125,14 @@ All checks below ran after the final code edit (except browser/benchmarks listed
   - **64 endpoints:** `89.50`, `89.65`, `90.54 ns/op`
 
 ### 7.2 Control-Plane & Database Latency (`scripts/benchmark_platform.py`)
-- Source: [`.stratos-results/benchmark-platform-2026-12-10.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/benchmark-platform-2026-12-10.json)
+- Source: `.stratos-results/benchmark-platform-2026-12-10.json` (local verification artifact; not committed)
 - Environment: Disposable Docker Compose (`macOS Apple Silicon host -> Linux ARM64 container`)
 - **`GET /api/v1/projects/{id}`** (200 samples, concurrency 8): p50 `3.744 ms`, p95 `11.769 ms`, p99 `20.34 ms`
 - **`POST /api/v1/projects/{id}/deployments`** (30 samples): p50 `3.15 ms`, p95 `14.369 ms`, p99 `19.872 ms`
 - **DB placement claim batch (20 sequential claims)**: `105.807 ms` (`20` claimed)
 
 ### 7.3 Predictive vs Reactive Autoscaling Load Benchmark (`scripts/benchmark_autoscale.py`)
-- Source: [`.stratos-results/benchmark-autoscale-2026-12-10.json`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/.stratos-results/benchmark-autoscale-2026-12-10.json)
+- Source: `.stratos-results/benchmark-autoscale-2026-12-10.json` (local verification artifact; not committed)
 - Workload: 10-step burst ramp (`30 -> 220 -> 30 RPS`) across 430 real HTTP requests per mode against loopback replicas:
   - **Reactive mode**: `430` requests, `0` errors, overall p95 `8.03 ms`, overall p99 `12.19 ms`, peak `5` replicas (step-0 spike p95 `36.54 ms` at 2 replicas).
   - **Predictive mode (Holt trend)**: `430` requests, `0` errors, overall p95 `8.01 ms`, overall p99 `8.61 ms`, peak `7` replicas (scaled early to 5 replicas at step 1 when forecast reached `174.09 RPS`, keeping step-0..9 latency tighter with lower tail p99 `8.61 ms` vs `12.19 ms`).
