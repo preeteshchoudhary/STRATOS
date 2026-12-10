@@ -1,7 +1,7 @@
 # STRATOS Master Engineering Audit Report
 
 Date: 2026-12-10  
-Workspace: `/Users/preeteshchoudharygmail.com/Desktop/STRATOS`  
+Workspace: `~/Desktop/STRATOS`  
 Audit Mode: `FULL_AUDIT_AND_REPAIR`
 
 ---
@@ -61,9 +61,9 @@ The audit discovered **9 concrete defects** (including 5 P1 correctness, securit
 
 ## 5. Companion Detailed Audit Reports
 
-- Traceability & API Matrix: [`STRATOS_VERIFICATION_MATRIX.md`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/STRATOS_VERIFICATION_MATRIX.md)
-- Security Audit: [`STRATOS_SECURITY_AUDIT.md`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/STRATOS_SECURITY_AUDIT.md)
-- Performance Report: [`STRATOS_PERFORMANCE_REPORT.md`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/STRATOS_PERFORMANCE_REPORT.md)
-- Chaos & Fault-Injection Report: [`STRATOS_CHAOS_TEST_REPORT.md`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/STRATOS_CHAOS_TEST_REPORT.md)
-- Release Checklist: [`STRATOS_RELEASE_CHECKLIST.md`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/STRATOS_RELEASE_CHECKLIST.md)
-- Audit Tracker & Handoff: [`STRATOS_AUDIT_TRACKER.md`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/STRATOS_AUDIT_TRACKER.md) · [`STRATOS_HANDOFF.md`](file:///Users/preeteshchoudharygmail.com/Desktop/STRATOS/STRATOS_HANDOFF.md)
+- Traceability & API Matrix: [`STRATOS_VERIFICATION_MATRIX.md`](STRATOS_VERIFICATION_MATRIX.md)
+- Security Audit: [`STRATOS_SECURITY_AUDIT.md`](STRATOS_SECURITY_AUDIT.md)
+- Performance Report: [`STRATOS_PERFORMANCE_REPORT.md`](STRATOS_PERFORMANCE_REPORT.md)
+- Chaos & Fault-Injection Report: [`STRATOS_CHAOS_TEST_REPORT.md`](STRATOS_CHAOS_TEST_REPORT.md)
+- Release Checklist: [`STRATOS_RELEASE_CHECKLIST.md`](STRATOS_RELEASE_CHECKLIST.md)
+- Audit Tracker & Handoff: [`STRATOS_AUDIT_TRACKER.md`](STRATOS_AUDIT_TRACKER.md) · [`STRATOS_HANDOFF.md`](STRATOS_HANDOFF.md)
